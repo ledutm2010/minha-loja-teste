@@ -5,6 +5,8 @@ import dotenv from "dotenv";
 import { prisma } from "./config/database.js";
 import { errorHandler } from "./middlewares/error-handler.js";
 import { AppError } from "./errors/app-error.js";
+import swaggerUi from "swagger-ui-express";
+import { swaggerSpec } from "./config/swagger.js";
 import productRoutes from "./routes/product.routes.js";
 
 dotenv.config();
@@ -12,6 +14,8 @@ dotenv.config();
 const app = express();
 
 app.use(helmet());
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(
   cors({
