@@ -63,6 +63,33 @@ export class OrderRepository {
     });
   }
 
+  async findAll(page: number, limit: number) {
+    const skip = (page - 1) * limit;
+
+    const [orders, total] = await prisma.$transaction([
+      prisma.order.findMany({
+        skip,
+        take: limit,
+        orderBy: {
+          createdAt: "desc",
+        },
+        include: {
+          items: true,
+          payment: true,
+        },
+      }),
+      prisma.order.count(),
+    ]);
+
+    return {
+      orders,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
   findById(id: string) {
     return prisma.order.findUnique({
       where: { id },

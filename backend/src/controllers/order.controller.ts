@@ -13,6 +13,18 @@ export class OrderController {
     });
   }
 
+  async findAll(req: Request, res: Response) {
+    const page = Number(req.query.page ?? 1);
+    const limit = Number(req.query.limit ?? 10);
+
+    const result = await orderService.findAll(page, limit);
+
+    return res.status(200).json({
+      success: true,
+      data: result,
+    });
+  }
+
   async findById(req: Request, res: Response) {
     const id = String(req.params.id);
     const order = await orderService.findById(id);

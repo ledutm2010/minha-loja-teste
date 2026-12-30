@@ -19,6 +19,21 @@ export class OrderService {
     }
   }
 
+  async findAll(page: number, limit: number) {
+    if (!Number.isInteger(page) || page < 1) {
+      throw new AppError("Página inválida", 400);
+    }
+
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+      throw new AppError(
+        "O limite deve estar entre 1 e 100",
+        400
+      );
+    }
+
+    return orderRepository.findAll(page, limit);
+  }
+
   async findById(id: string) {
     const order = await orderRepository.findById(id);
 

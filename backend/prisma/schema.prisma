@@ -84,6 +84,7 @@ model Payment {
   provider      String
   transactionId String?       @unique
   checkoutUrl   String?
+  pixCode       String?
   simulated     Boolean       @default(false)
   order         Order         @relation(fields: [orderId], references: [id], onDelete: Restrict)
   createdAt     DateTime      @default(now())

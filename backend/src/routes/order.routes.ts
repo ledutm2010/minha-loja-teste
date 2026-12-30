@@ -40,6 +40,39 @@ router.post(
 
 /**
  * @swagger
+ * /api/orders:
+ *   get:
+ *     summary: Lista pedidos com paginação
+ *     tags: [Orders]
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           default: 1
+ *         description: Número da página
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *         description: Quantidade de pedidos por página
+ *     responses:
+ *       200:
+ *         description: Lista de pedidos retornada
+ *       400:
+ *         description: Parâmetros de paginação inválidos
+ */
+router.get(
+  "/",
+  asyncHandler((req, res) => orderController.findAll(req, res))
+);
+
+/**
+ * @swagger
  * /api/orders/{id}:
  *   get:
  *     summary: Consulta um pedido
