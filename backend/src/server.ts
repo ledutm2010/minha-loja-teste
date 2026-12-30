@@ -1,8 +1,11 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
+import { prisma } from "./config/database.js";
+import { errorHandler } from "./middlewares/error-handler.js";
+import { AppError } from "./errors/app-error.js";
+import productRoutes from "./routes/product.routes.js";
 
 dotenv.config();
 
@@ -18,16 +21,49 @@ app.use(
 
 app.use(express.json());
 
-app.get("/api/health", (_req, res) => {
-  return res.status(200).json({
-    success: true,
-    message: "Minha Loja Teste API está funcionando!",
-    timestamp: new Date().toISOString(),
-  });
+app.use("/api/products", productRoutes);
+
+app.get("/api/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    return res.status(200).json({
+      success: true,
+      message: "Minha Loja Teste API está funcionando!",
+      database: "connected",
+      timestamp: new Date().toISOString(),
+    });
+  } catch (error) {
+    console.error("Erro ao verificar banco de dados:", error);
+
+    return res.status(503).json({
+      success: false,
+      message: "API disponível, mas o banco de dados está indisponível.",
+      database: "disconnected",
+    });
+  }
 });
+
+app.use((_req, _res, next) => {
+  next(new AppError("Rota não encontrada", 404));
+});
+
+app.use(errorHandler);
 
 const PORT = Number(process.env.PORT) || 3000;
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`API disponível em http://localhost:${PORT}`);
 });
+
+async function shutdown() {
+  console.log("Encerrando servidor...");
+
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);
