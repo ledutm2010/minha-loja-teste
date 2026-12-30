@@ -8,6 +8,7 @@ import { AppError } from "./errors/app-error.js";
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger.js";
 import productRoutes from "./routes/product.routes.js";
+import orderRoutes from "./routes/order.routes.js";
 
 dotenv.config();
 
@@ -26,7 +27,7 @@ app.use(
 app.use(express.json());
 
 app.use("/api/products", productRoutes);
-
+app.use("/api/orders", orderRoutes);
 app.get("/api/health", async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
